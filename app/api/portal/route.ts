@@ -4,6 +4,8 @@ import { authorize, context, save, bucket, cleanupFiles, createClassroom } from 
 import { publishAssignment, submitWork, returnFeedback } from './classwork';
 import { configurePractice, startPractice, giveHint, checkAnswer } from './practice';
 import {
+  archiveCourse,
+  deleteCourse,
   saveCourse,
   registerMember,
   enrollStudent,
@@ -24,9 +26,15 @@ const actions: Record<string, (ctx: any, payload: any, extra: any) => void | Pro
   hint: giveHint,
   answer: checkAnswer,
   course: saveCourse,
+  'archive-course': archiveCourse,
+  'delete-course': deleteCourse,
   user: registerMember,
   enroll: enrollStudent,
   'delete-user': deleteMember,
+  'delete-identity': async (ctx, b) => {
+    if (!ctx.purgeIdentity || ctx.role !== 'admin') fail('Owner access required.', 403);
+    await ctx.purgeIdentity(ctx, b);
+  },
   retention: setRetention,
   purge: purgeRecords,
 };

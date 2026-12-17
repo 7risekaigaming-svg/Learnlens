@@ -4,7 +4,7 @@ import { teacher } from './policy';
 export function configurePractice(ctx: any, b: any) {
   const d = ctx.data;
   teacher(ctx);
-  if (!d.courses.some((c: any) => c.teacher === ctx.user.id))
+  if (!d.courses.some((c: any) => !c.archived && c.teacher === ctx.user.id))
     fail('A course assignment is required.', 403);
   const p = d.practice.find((p: any) => p.skill === b.skill);
   if (!p) fail('Skill not found.');
@@ -15,17 +15,16 @@ export function configurePractice(ctx: any, b: any) {
     note: typeof b.note === 'string' ? b.note.slice(0, 1000) : '',
   });
 }
+function canPractice(ctx: any, skill: string) {
+  return ctx.data.courses.some((c: any) => !c.archived && c.students.includes(ctx.user.id) &&
+    ctx.data.assignments.some((a: any) => a.course === c.id && a.skill === skill && a.published));
+}
 export function startPractice(ctx: any, b: any, extra: any) {
   const d = ctx.data;
   if (ctx.role !== 'student') fail('Student access required.', 403);
   const p = d.practice.find((p: any) => p.skill === b.skill);
   if (!p?.approved || !p?.enabled) fail('This practice is not currently available.');
-  const accessible = d.courses.some(
-    (c: any) =>
-      c.students.includes(ctx.user.id) &&
-      d.assignments.some((a: any) => a.course === c.id && a.skill === b.skill && a.published),
-  );
-  if (!accessible) fail('Enroll in a course with this skill first.', 403);
+  if (!canPractice(ctx, b.skill)) fail('Enroll in a course with this skill first.', 403);
   const prof = profile(d, ctx.user.id).find((p: any) => p.skill === b.skill)!;
   const q = exercise(
     b.skill,
@@ -56,6 +55,7 @@ export function giveHint(ctx: any, b: any, extra: any) {
   const d = ctx.data;
   const s = d.sessions.find((s: any) => s.id === b.session && s.student === ctx.user.id);
   if (!s) fail('Start a new practice activity.');
+  if (!canPractice(ctx, s.skill)) fail('This practice is no longer available.', 403);
   s.hinted = true;
   extra.hint = s.q.hint;
 }
@@ -64,6 +64,7 @@ export function checkAnswer(ctx: any, b: any, extra: any) {
   if (ctx.role !== 'student') fail('Student access required.', 403);
   const s = d.sessions.find((s: any) => s.id === b.session && s.student === ctx.user.id);
   if (!s) fail('This activity has already been completed.');
+  if (!canPractice(ctx, s.skill)) fail('This practice is no longer available.', 403);
   if (
     !Array.isArray(b.answers) ||
     b.answers.length !== s.q.expected.length ||

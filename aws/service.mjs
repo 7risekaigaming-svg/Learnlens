@@ -51,6 +51,8 @@ export function service(store, owner) {
         fail('Use the role assigned to your account.', 403);
       const { data, version } = await room();
       let user = data.users.find((u) => u.email === email);
+      if (!user && data.revoked?.some(r => r.email === email))
+        fail('Classroom access has been removed. Contact the administrator.', 403);
       const code = String(b.code || '').trim();
       if (b.step === 'signup' || b.step === 'activate') {
         if ((b.step === 'signup' && b.role === 'admin') || (b.step === 'activate' && email !== admin))
@@ -121,9 +123,27 @@ export function service(store, owner) {
       workspace: data.joinCode,
       live: true,
       membership: true,
+      purgeIdentity,
       data,
       version,
     };
+  }
+  async function purgeIdentity(ctx, b) {
+    if (ctx.role !== 'admin' || ctx.user.email !== admin) fail('Owner access required.', 403);
+    const d = ctx.data;
+    const r = d.revoked?.find(v => v.id === b.id);
+    if (!r || !r.subject || r.email === admin || !['teacher','student'].includes(r.role) ||
+        d.users.some(u => u.email === r.email || u.subject === r.subject))
+      fail('Only removed, verified classroom members are eligible.', 403);
+    if (b.confirmEmail !== r.email) fail('Type the exact email address to confirm.');
+    // Reserve the identity before the external call. Re-invites cannot race deletion.
+    if (!r.pending) {
+      r.pending = true;
+      await store.write(d, ctx.version, ctx.user.id, 'cognito-delete-requested');
+      ctx.version++;
+    }
+    await store.deleteIdentity(r.subject, r.email);
+    d.revoked = d.revoked.filter(v => v.id !== r.id);
   }
   async function save(ctx) {
     const d = ctx.data;

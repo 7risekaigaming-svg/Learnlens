@@ -10,8 +10,10 @@ export function Admin({ data, act, busy, refresh }: any) {
     [email, setEmail] = useState(''),
     [role, setRole] = useState('student'),
     [course, setCourse] = useState(data.courses[0]?.id || '');
+  const active = data.courses.filter((c: any) => !c.archived);
   useEffect(() => {
-    if (!course && data.courses.length) setCourse(data.courses[0].id);
+    if (!data.courses.some((c: any) => !c.archived && course === c.id))
+      setCourse(data.courses.find((c: any) => !c.archived)?.id || '');
   }, [data, course]);
   const students = data.users.filter((u: any) => u.role === 'student');
   return (
@@ -54,7 +56,7 @@ export function Admin({ data, act, busy, refresh }: any) {
                 </div>
                 <div>
                   {assigned.length
-                    ? assigned.map((c: any) => c.code).join(', ')
+                    ? assigned.map((c: any) => c.code + (c.archived ? ' (archived)' : '')).join(', ')
                     : u.role === 'student'
                       ? 'Awaiting enrollment'
                       : 'Awaiting a course'}
@@ -64,6 +66,7 @@ export function Admin({ data, act, busy, refresh }: any) {
           })}
       </section>
       <CreateCourse data={data} busy={busy} act={act} />
+      <ManageCourses data={data} busy={busy} act={act} />
       <div className="admin-grid">
         <section className="panel admin-panel">
           <h2>Invite a member</h2>
@@ -123,16 +126,16 @@ export function Admin({ data, act, busy, refresh }: any) {
           <label>
             Course
             <select value={course} onChange={(e) => setCourse(e.target.value)}>
-              {data.courses.length ? (
+              {active.length ? (
                 <>
-                  {data.courses.map((c: any) => (
+                  {active.map((c: any) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
                     </option>
                   ))}
                 </>
               ) : (
-                <option value="">Create a course first</option>
+                <option value="">Create or restore a course first</option>
               )}
             </select>
           </label>
@@ -147,7 +150,7 @@ export function Admin({ data, act, busy, refresh }: any) {
                   </div>
                   <button
                     className="secondary"
-                    disabled={busy || !course}
+                    disabled={busy || !active.some((c: any) => c.id === course)}
                     onClick={() =>
                       act(
                         'enroll',
@@ -183,20 +186,36 @@ export function Admin({ data, act, busy, refresh }: any) {
               </small>
             </div>
             {u.id !== data.me.id && (data.mode === 'live' || !['s1', 't1'].includes(u.id)) && (
-              <button
-                className="text-button danger"
-                disabled={busy}
-                onClick={() =>
-                  confirm('Remove this member and their work?') &&
-                  act('delete-user', { id: u.id }, 'Member and their submitted records removed')
-                }
-              >
-                Remove member
-              </button>
+              <RemoveMember key={u.id} member={u} data={data} busy={busy} act={act} />
             )}
           </div>
         ))}
       </section>
+      {awsPortal && data.revoked?.length > 0 && (
+        <section className="panel admin-panel">
+          <h2>Removed members</h2>
+          <p>Classroom access is blocked. Add a member again to restore access without old work.
+            Permanent deletion erases the Cognito login and requires a new signup.</p>
+          {data.revoked.map((r: any) => (
+            <div className="member-row" key={r.id}>
+              <div><strong>{r.email}</strong><small>{r.role}</small></div>
+              {!r.linked ? <small>No verified login linked</small> :
+                <button type="button" disabled={busy} className="text-button danger"
+                  onClick={() => {
+                    const value = prompt('This permanently deletes the Cognito account. Type ' + r.email + ' to confirm.');
+                    if (value === null) return;
+                    if (value.trim() !== r.email) {
+                      alert('The email did not match. Nothing was deleted.');
+                      return;
+                    }
+                    act('delete-identity', { id: r.id, confirmEmail: value.trim() }, 'Cognito account no longer present');
+                  }}>
+                  {r.pending ? 'Retry Cognito deletion' : 'Permanently delete Cognito account'}
+                </button>}
+            </div>
+          ))}
+        </section>
+      )}
       <section className="panel admin-panel retention">
         <h2>Retention & deletion</h2>
         <p>
@@ -236,5 +255,113 @@ export function Admin({ data, act, busy, refresh }: any) {
         </small>
       </section>
     </>
+  );
+}
+
+function RemoveMember({ member, data, act, busy }: any) {
+  const [replacement, setReplacement] = useState('');
+  const courses = data.courses.filter((c: any) => c.teacher === member.id);
+  const teachers = data.users.filter((t: any) => t.role === 'teacher' && t.id !== member.id);
+  const next = teachers.find((t: any) => t.id === replacement);
+  const transfer = courses.length > 0;
+  const names = courses.map((c: any) => c.code).join(', ');
+  return (
+    <div style={{ maxWidth: '26rem', minWidth: 0 }}>
+      {transfer && (
+        <label>
+          Transfer {names} before removal
+          {teachers.length ? (
+            <select disabled={busy} value={replacement} onChange={(e) => setReplacement(e.target.value)}>
+              <option value="">Choose another teacher</option>
+              {teachers.map((t: any) => <option key={t.id} value={t.id}>{t.name} ({t.email})</option>)}
+            </select>
+          ) : <small>Add another teacher first to keep these courses active.</small>}
+        </label>
+      )}
+      <button type="button" className="text-button danger"
+        disabled={busy || (transfer && !next)}
+        onClick={() => {
+          const message = transfer
+            ? 'Transfer ' + names + ' and assignment resources to ' + next.name + ' (' + next.email + ') and remove ' + member.name + '?'
+            : 'Remove ' + member.name + ' and delete their submissions, practice records and personal uploads?';
+          if (confirm(message + (awsPortal ? ' Classroom access will be revoked. The Cognito account will remain.' : '')))
+            act('delete-user', { id: member.id, replacement: transfer ? next.id : undefined },
+              transfer ? 'Courses transferred and member removed' : 'Member removed');
+        }}>
+        {transfer ? 'Transfer and remove' : 'Remove member'}
+      </button>
+    </div>
+  );
+}
+
+function ManageCourses({ data, busy, act }: any) {
+  const [selection, select] = useState({ id: '', mode: '' });
+  const [code, setCode] = useState('');
+  const teachers = data.users.filter((u: any) => u.role === 'teacher');
+  function open(id = '', mode = '') {
+    setCode('');
+    select({ id, mode });
+  }
+  return (
+    <section className="panel admin-panel">
+      <h2>Manage courses</h2>
+      <p>Archive a course to hide it from teachers and students. Restore it here to reopen it.</p>
+      {!data.courses.length && <p>No courses yet.</p>}
+      {data.courses.map((c: any) => {
+        const teacher = teachers.find((u: any) => u.id === c.teacher);
+        const mode = selection.id === c.id && selection.mode;
+        return (
+          <article key={c.id}>
+            <div className="member-row">
+              <div style={{overflowWrap:'anywhere'}}>
+                <strong>{c.code} · {c.name}{c.archived ? ' (archived)' : ''}</strong>
+                <small>{teacher?.name || 'Unassigned'} · {c.students.length} enrolled</small>
+              </div>
+              <div style={{ display:'flex', flexWrap:'wrap', gap:12 }}>
+                <button type="button" className="secondary" disabled={busy} onClick={() => open(c.id,'edit')}>Edit course</button>
+                <button type="button" className="secondary" disabled={busy} onClick={async () => {
+                  if (await act('archive-course', { id:c.id, archived: !c.archived },
+                    c.archived ? 'Course restored' : 'Course archived')) open();
+                }}>{c.archived ? 'Restore' : 'Archive'}</button>
+                <button type="button" className="text-button danger" disabled={busy} onClick={() => open(c.id,'delete')}>Delete course</button>
+              </div>
+            </div>
+            {mode === 'edit' && (
+              <form key={data.version} onSubmit={async e => {
+                e.preventDefault();
+                const values = Object.fromEntries(new FormData(e.currentTarget));
+                if (values.teacher !== c.teacher && !confirm('Transfer this course and its assignments to the selected teacher?')) return;
+                if (await act('course', {id:c.id, ...values}, 'Course updated')) open();
+              }}>
+                <div className="form-grid">
+                  <label>Course name<input required name="name" maxLength={100} defaultValue={c.name}/></label>
+                  <label>Code<input required name="code" maxLength={30} defaultValue={c.code}/></label>
+                  <label>Teacher<select required name="teacher" defaultValue={c.teacher}>
+                    {teachers.map((t:any) => <option key={t.id} value={t.id}>{t.name} ({t.email})</option>)}
+                  </select></label>
+                  <label>Description<input required name="description" maxLength={300} defaultValue={c.description}/></label>
+                </div>
+                <button className="primary" disabled={busy}>Save changes</button>
+                <button type="button" className="secondary" disabled={busy} onClick={() => open()}>Cancel</button>
+              </form>
+            )}
+            {mode === 'delete' && (
+              <form onSubmit={async e => {
+                e.preventDefault();
+                if (code !== c.code || !confirm('Permanently delete ' + c.name + ' (' + c.code + ')? This cannot be undone.')) return;
+                if (await act('delete-course', {id:c.id, confirmCode:code}, 'Course deleted')) open();
+              }}>
+                <p className="danger">This permanently deletes enrollments, assignments, submissions, feedback, grades and files used only by this course. Accounts and shared skill practice remain.</p>
+                <label>Type {c.code} exactly to confirm
+                  <input required autoComplete="off" value={code} onChange={e => setCode(e.target.value)}/>
+                </label>
+                <button type="button" className="secondary" disabled={busy} onClick={() => open()}>Cancel</button>
+                <button className="text-button danger" disabled={busy || code !== c.code}>Permanently delete course</button>
+              </form>
+            )}
+          </article>
+        );
+      })}
+    </section>
   );
 }

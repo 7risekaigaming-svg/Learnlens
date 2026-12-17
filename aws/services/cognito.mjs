@@ -1,5 +1,7 @@
 import {
   CognitoIdentityProviderClient,
+  AdminGetUserCommand,
+  AdminDeleteUserCommand,
   SignUpCommand,
   ConfirmSignUpCommand,
   InitiateAuthCommand,
@@ -29,6 +31,20 @@ async function cognito(command) {
   }
 }
 export const identity = {
+  async deleteIdentity(subject, email) {
+    const target = { UserPoolId: process.env.POOL_ID, Username: subject };
+    try {
+      const user = await pool.send(new AdminGetUserCommand(target));
+      const attrs = Object.fromEntries(user.UserAttributes.map(a => [a.Name, a.Value]));
+      if (attrs.sub !== subject || attrs.email?.toLowerCase() !== email || user.Username !== subject)
+        reject('Cognito identity mismatch. No account was deleted.', 409);
+      await pool.send(new AdminDeleteUserCommand(target));
+    } catch (e) {
+      if (e.name === 'UserNotFoundException') return;
+      if (e.code === 409) throw e;
+      reject('Cognito deletion could not be verified. Refresh and retry from Removed members.', 503);
+    }
+  },
   signup(Username, Password, name) {
     return cognito(
       new SignUpCommand({

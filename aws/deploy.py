@@ -46,6 +46,11 @@ def deploy():
     account=aws('sts','get-caller-identity','--query','Account')
     bucket='learnlens-build-'+account+'-'+region+'-'+hashlib.sha256(stack.encode()).hexdigest()[:10]
     key='releases/'+hashlib.sha256(Path('portal.zip').read_bytes()).hexdigest()+'.zip'
+    if '--update-only' in sys.argv:
+        aws('cloudformation','describe-stacks','--stack-name',stack,'--query','Stacks[0].StackId')
+        if 'BEDROCK_MODEL' not in os.environ:
+            model=aws('lambda','get-function-configuration','--function-name',stack+'-portal','--query','Environment.Variables.MODEL')
+            if model=='None': model=''
     aws('cloudformation','validate-template','--template-body','file://template.yaml')
     print('Account',account,'| Region',region,'| Stack',stack,'| Bedrock',model or 'disabled')
     print('This creates or updates an internet-accessible login, Lambda, an IAM role, Cognito, DynamoDB, CloudWatch logs and S3. AWS charges may apply.')

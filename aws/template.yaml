@@ -95,6 +95,9 @@ Resources:
                 Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:DeleteItem]
                 Resource: !GetAtt Records.Arn
               - Effect: Allow
+                Action: [cognito-idp:AdminGetUser, cognito-idp:AdminDeleteUser]
+                Resource: !GetAtt Users.Arn
+              - Effect: Allow
                 Action: [s3:GetObject, s3:PutObject, s3:DeleteObject]
                 Resource: !Sub '${Files.Arn}/*'
               - Effect: Allow
@@ -127,6 +130,7 @@ Resources:
         Variables:
           OWNER: !Ref OwnerEmail
           TABLE: !Ref Records
+          POOL_ID: !Ref Users
           CLIENT: !Ref Client
           BUCKET: !Ref Files
           MODEL: !Ref BedrockModel

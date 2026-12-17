@@ -67,6 +67,8 @@ test('administrator can view members and enrollment', () => {
   assert.match(html, /New registrations/);
   assert.match(html, /Create a course/);
   assert.match(html, /Enrollment/);
+  for (const control of ['Manage courses', 'Edit course', 'Archive', 'Delete course'])
+    assert(html.includes(control), control);
 });
 test('teacher sees publication, draft and practice controls', () => {
   assert.match(render('AssignmentEditor', 'teacher'), /Publish for students/);

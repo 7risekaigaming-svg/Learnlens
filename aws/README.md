@@ -1,5 +1,18 @@
 # LearnLens on AWS
 
+## Course and member update
+
+Upload LearnLens-Course-Member-Update.zip to CloudShell in the same AWS account and region as the existing stack. Run the commands from the upload folder without unzipping it.
+
+```sh
+python3 LearnLens-Course-Member-Update.zip --check
+AWS_REGION=us-east-2 STACK=learnlens-ms6 python3 LearnLens-Course-Member-Update.zip --update-only
+```
+
+Use the original administrator email. Verify the stack and region before typing DEPLOY. This updates the existing CloudFormation resources including Lambda and its restricted Cognito permissions. No npm install is necessary. The update-only option checks the existing stack and retains the model setting unless BEDROCK_MODEL is specified.
+
+Refresh the classroom after deployment. Under Administrator > Manage courses, Edit course changes the teacher, code, title and description. Archive hides the course from teachers and students until Restore. Delete course requires the exact current code plus confirmation. It removes enrollments, assignments, revisions, scores, and feedback and queues files used only by this course for deletion. Accounts and skill-level practice history remain. Archive first if you may need the records. For teachers with active or archived courses, transfer them to another teacher during member removal or reassign each course first.
+
 ## First deployment
 
 Use a standard AWS commercial account where you have permission to create CloudFormation stacks, IAM roles, Lambda functions, HTTP APIs, CloudWatch log groups, DynamoDB tables, Cognito pools and private S3 buckets. Check your course account restrictions and budget. The AWS account and resources remain yours. This package has been tested locally against simulated services. Live deployment and actual email delivery require AWS verification.
@@ -37,3 +50,11 @@ To take the app down, record the stack outputs and build bucket first. Back up a
 ## Rebuild from source
 
 Extract the archive and open the LearnLens folder. Use Node.js 22.23.4, npm and Python 3. Run npm run install:ci, node aws/build.mjs, node aws/test.cjs, then python3 aws/package.py. The new archive appears under out. The deployment package has no runtime npm installation step. The included tests use SDK substitutes and check the generated Lambda request path. The initial template validation against AWS runs in the launcher.
+
+## Removing a classroom member
+
+Under Members, select another teacher before removing an instructor with courses. Transfer and remove preserves the courses, students, grades and attached assignment resources. Removing a student deletes submitted work and practice history. Removing an enrollment alone only changes access to that course.
+
+On AWS, removal blocks classroom re-entry for that email. The owner can add the member again without restoring old work. Removed members retains the email, role, member ID and linked Cognito subject for access control. Permanent Cognito deletion is a separate action. Type the exact email to confirm. If service communication fails, refresh and retry the pending deletion. Invite the person again only after deletion has finished. A deleted user needs a new signup.
+
+The removed list begins with this update. Older removals and invitations without a linked login require separate review in Cognito. Do not use an unverified email to identify a deletion target. Deploy the complete stack update, including POOL_ID and the pool-specific AdminGetUser and AdminDeleteUser permissions. An older Lambda-only upload lacks these changes.

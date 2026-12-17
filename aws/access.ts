@@ -4,4 +4,5 @@ export const accounts = {
   admin: { name: 'Administrator' },
 };
 export const roles = Object.keys(accounts);
-export { permissions } from '../app/permissions';
+import { permissions as base } from '../app/permissions';
+export const permissions = { ...base, admin: [...base.admin, 'delete-identity'] };

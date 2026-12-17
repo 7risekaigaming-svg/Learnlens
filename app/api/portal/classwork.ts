@@ -36,7 +36,7 @@ export function publishAssignment(ctx: any, b: any, extra: any) {
     rubric,
     resubmit: !!b.resubmit,
     published: !!b.published,
-    files: files(ctx, b.files || []),
+    files: files(ctx, b.files || [], old?.files),
   };
   if (old) Object.assign(old, a);
   else d.assignments.push(a);
