@@ -1,0 +1,33 @@
+.registrations {
+  padding: 24px;
+  margin-bottom: 24px;
+  overflow-wrap: anywhere;
+}
+.registrations > .section-heading {
+  padding: 0 0 15px;
+}
+.registrations article {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.registrations p {
+  margin: 5px 0;
+  font-size: 13px;
+}
+.registrations code {
+  display: block;
+  color: #195d49;
+  user-select: all;
+}
+@media (max-width: 650px) {
+  .registrations article {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+

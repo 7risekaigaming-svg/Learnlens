@@ -1,0 +1,42 @@
+name: Peer review
+description: Record a LearnLens test result using fictional data.
+title: "[Review] "
+body:
+  - type: markdown
+    attributes:
+      value: "This issue is public. Omit private information, passwords, verification codes and student data."
+  - type: input
+    id: build
+    attributes:
+      label: Commit ID, environment and browser
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: Result
+      options: [Pass, Fail, Blocked]
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Role and steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Observed behavior and impact
+    validations:
+      required: true
+  - type: textarea
+    id: retest
+    attributes:
+      label: Retest result and commit if available

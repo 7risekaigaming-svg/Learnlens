@@ -1,0 +1,262 @@
+.practice-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+.practice-card {
+  padding: 27px;
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+}
+.practice-symbol {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 49px;
+  height: 49px;
+  border-radius: 13px;
+  background: #edf5ef;
+  color: #73947a;
+  margin-bottom: 22px;
+}
+.practice-card h2 {
+  margin-top: 16px;
+  font-size: 21px;
+}
+.practice-card p {
+  font-size: 12px;
+}
+.practice-detail {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #8b9a8d;
+  font-size: 10px;
+  margin-bottom: 23px;
+}
+.practice-card details {
+  margin-bottom: 15px;
+  width: 100%;
+}
+.practice-card .primary {
+  margin-top: auto;
+}
+.exercise {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 35px;
+}
+.exercise-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin: 24px 0;
+}
+.exercise-meta > span:last-child {
+  font-size: 11px;
+  color: #8b9b90;
+}
+.exercise h2 {
+  font-size: 25px;
+  line-height: 1.5;
+}
+.exercise > p {
+  font-size: 12px;
+}
+.exercise fieldset {
+  border: 0;
+  padding: 0;
+  margin: 28px 0;
+}
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid #e1e9e2;
+  border-radius: 10px;
+  font-weight: 400;
+  cursor: pointer;
+  background: #fff;
+}
+.choice.chosen {
+  border-color: #74a68a;
+  background: #f1f7f2;
+}
+.answer-fields {
+  margin-top: 28px;
+}
+.answer-fields label {
+  margin-bottom: 23px;
+}
+.step-number {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #e5f0e9;
+  color: #5f8b70;
+  margin-right: 9px;
+}
+.hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 18px;
+  background: #fcf7e9;
+  border-radius: 8px;
+  color: #99804c;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.result {
+  padding: 24px;
+  background: #faf4e7;
+  border: 1px solid #eee0bf;
+  border-radius: 12px;
+  margin-top: 28px;
+}
+.result.correct {
+  background: #edf6ef;
+  border-color: #d4e8d7;
+}
+.result p {
+  font-size: 13px;
+}
+.result small {
+  color: #7c8e7e;
+  line-height: 1.7;
+}
+.progress-panel {
+  padding: 25px;
+}
+.progress-panel > .section-heading {
+  padding: 0 0 12px;
+}
+.progress-panel > p {
+  font-size: 11px;
+}
+.skill-row {
+  margin: 24px 0;
+}
+.skill-row > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  font-size: 11px;
+}
+.skill-row > div:first-child > span {
+  color: #83968a;
+  font-size: 10px;
+}
+.skill-row small {
+  font-size: 9px;
+  color: #92a397;
+}
+.track {
+  height: 7px;
+  background: #f0f4f0;
+  border-radius: 8px;
+  margin: 11px 0 8px;
+  overflow: hidden;
+}
+.track span {
+  display: block;
+  background: #78a18a;
+  height: 100%;
+  border-radius: 8px;
+}
+.history-bars {
+  height: 160px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 12px;
+  padding-top: 15px;
+}
+.history-bars > div {
+  flex: 1;
+  text-align: center;
+  max-width: 38px;
+}
+.history-bar {
+  border-radius: 5px 5px 0 0;
+}
+.history-bar.right {
+  background: #86b19b;
+}
+.history-bar.wrong {
+  background: #dce3dd;
+}
+.history-bars span {
+  font-size: 9px;
+  display: block;
+  margin-top: 8px;
+  color: #9eaaa0;
+}
+.chart-legend {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  font-size: 10px;
+  color: #7f9284;
+  margin: 17px 0;
+}
+.chart-legend > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.chart-legend i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.teal-dot {
+  background: #86b19b;
+}
+.gray-dot {
+  background: #dce3dd;
+}
+.history-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 16px 0;
+  border-top: 1px solid #edf2ed;
+}
+.history-row > div {
+  flex: 1;
+}
+.history-row strong {
+  font-size: 12px;
+}
+.history-row small {
+  display: block;
+  font-size: 10px;
+  color: #91a095;
+  margin-top: 4px;
+}
+.history-icon {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+}
+.student-profiles {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+}
+.student-profiles > .panel {
+  padding: 25px;
+}
+.student-profiles h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

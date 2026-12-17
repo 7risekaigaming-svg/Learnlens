@@ -1,0 +1,78 @@
+.admin-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 23px;
+  margin-bottom: 23px;
+}
+.admin-panel {
+  padding: 25px;
+  margin-bottom: 23px;
+}
+.admin-panel > h2 {
+  margin-bottom: 8px;
+}
+.admin-panel > p {
+  font-size: 12px;
+}
+.admin-panel .section-heading {
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+}
+.member-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 14px 0;
+  border-bottom: 1px solid #edf2ed;
+}
+.member-row strong {
+  display: block;
+  font-size: 12px;
+}
+.member-row small {
+  color: #7f9184;
+  font-size: 10px;
+}
+.danger {
+  color: #a44638;
+}
+.retention small {
+  color: #829288;
+  font-size: 10px;
+  line-height: 1.7;
+  display: block;
+  margin-top: 10px;
+}
+.bootstrap {
+  max-width: 560px;
+  text-align: center;
+  margin: auto;
+}
+.bootstrap > p {
+  max-width: 470px;
+}
+.bootstrap .primary {
+  margin-top: 5px;
+}
+@media (max-width: 760px) {
+  .admin-grid {
+    grid-template-columns: 1fr;
+  }
+  .admin-panel {
+    padding: 22px;
+  }
+  .member-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .member-row .secondary {
+    width: 100%;
+  }
+}
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  --muted: #526966;
+}

@@ -1,0 +1,246 @@
+.entry {
+  display: grid;
+  grid-template-columns: 45% 55%;
+  max-width: none;
+  padding: 0;
+  min-height: 100dvh;
+  background: #fafbf9;
+  color: #183e38;
+}
+.entry-intro {
+  padding: clamp(32px, 6vw, 104px);
+  color: #fff;
+  background: radial-gradient(circle at 90% 97%, #287c6666, transparent 55%), #103e37;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 48px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.entry-intro:before {
+  content: '';
+  position: absolute;
+  width: 65vw;
+  height: 65vw;
+  left: 45%;
+  top: 60%;
+  border: 1px solid #adf6d52b;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 55px #94e6c50c,
+    0 0 0 110px #94e6c50c,
+    0 0 0 165px #94e6c50c;
+  z-index: -1;
+}
+.entry-brand,
+.entry-intro small {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.entry-brand {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+.entry-brand .brand-mark {
+  background: #b7eed6;
+  color: #114338;
+}
+.entry-caption {
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 700;
+  color: #a7e4cc;
+}
+.entry-intro h1 {
+  font:
+    600 clamp(38px, 4.6vw, 78px) / 1.1 'Segoe UI',
+    sans-serif;
+  letter-spacing: -0.045em;
+  margin: 20px 0;
+}
+.entry-intro p {
+  color: #d6e7e1;
+  font-size: 17px;
+  max-width: 370px;
+}
+.entry-intro small {
+  color: #c6e3d8;
+  font-size: 13px;
+}
+.entry-form {
+  display: grid;
+  place-items: center;
+  padding: 36px 7%;
+}
+.entry-form form {
+  width: min(100%, 460px);
+  min-width: 0;
+}
+.entry-form h2 {
+  font-size: 30px;
+  letter-spacing: -1px;
+  margin: 0 0 24px;
+}
+.entry-form fieldset {
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  margin: 0;
+}
+.entry-form legend,
+.entry-form label {
+  font-size: 14px;
+  font-weight: 600;
+}
+.entry-tabs,
+.entry-roles {
+  display: flex;
+  gap: 8px;
+}
+.entry-tabs {
+  background: #e9f0ec;
+  border-radius: 10px;
+  padding: 4px;
+  margin-bottom: 24px;
+}
+.entry-tabs button {
+  flex: 1;
+  padding: 10px 3px;
+  color: #405952;
+  font-size: 13px;
+  border-radius: 7px;
+}
+.entry-tabs [aria-pressed='true'] {
+  background: white;
+  color: #145340;
+  font-weight: 700;
+  box-shadow: 0 2px 4px #1c4e4117;
+}
+.entry-roles {
+  margin: 10px 0;
+}
+.entry-roles label {
+  position: relative;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  padding: 17px 0;
+  font-size: 13px;
+  flex: 1;
+  background: #fff;
+  border: 1px solid #d6e3dc;
+  border-radius: 12px;
+  margin: 0;
+}
+.entry-roles label.active {
+  background: #e6f5ed;
+  color: #126549;
+  border-color: #23795f;
+  box-shadow: inset 0 0 0 1px #23795f;
+}
+.entry-roles input {
+  position: absolute;
+  opacity: 0;
+}
+.entry-roles label:focus-within {
+  outline: 3px solid #6fbba4;
+  outline-offset: 2px;
+}
+.entry-detail {
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 42px;
+  margin: 12px 0 17px;
+}
+.entry-form input:not([type='radio']) {
+  background: white;
+  font-size: 15px;
+  font-weight: 400;
+  padding: 13px 14px;
+  border-radius: 9px;
+}
+.entry-form label[for='entry-password'] {
+  margin-bottom: 0;
+}
+.entry-password {
+  position: relative;
+  margin-bottom: 20px;
+}
+.entry-password input#entry-password {
+  padding-right: 46px;
+}
+.entry-password button {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: 48px;
+}
+.entry-submit {
+  width: 100%;
+  font-size: 15px;
+  min-height: 49px;
+  border-radius: 9px;
+}
+.entry-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 18px 0;
+  background: #edf3ef;
+  padding: 15px 18px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #385d51;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.entry-note button {
+  font-weight: 700;
+  color: #155942;
+  text-decoration: underline;
+  flex-shrink: 0;
+}
+@media (max-width: 800px) {
+  .entry {
+    display: block;
+  }
+  .entry-intro {
+    padding: 22px 7%;
+    gap: 0;
+  }
+  .entry-intro > div:nth-child(2),
+  .entry-intro small {
+    display: none;
+  }
+  .entry-form {
+    padding: 28px 6%;
+  }
+  .entry-form h2 {
+    font-size: 25px;
+  }
+  .entry-roles label {
+    font-size: clamp(10px, 3vw, 13px);
+  }
+  .topbar .breadcrumb strong {
+    display: none;
+  }
+}
+
+.entry-switch {
+  text-align: center;
+  margin: 16px 0 0;
+  font-size: 14px;
+}
+.entry-switch button {
+  font-weight: 700;
+  color: #11654f;
+  text-decoration: underline;
+}
