@@ -82,3 +82,14 @@ test('student sees English, personal feedback, practice and progress', () => {
   assert.match(render('Practice', 'student'), /AI study coach/);
   assert.match(render('Progress', 'student'), /Practice accuracy/);
 });
+
+test('returned feedback immediately suggests a lesson without a student question', () => {
+  const review = feedback => render('Feedback','student',{
+    returned:[{id:'demo',feedback,returned:new Date().toISOString(),scores:[5]}],
+    getAssignment:()=>({skill:'Evidence & reasoning',title:'Essay',rubric:[{max:10}]})
+  });
+  assert.match(review('Use facts and research to support your opinion.'),/Choose relevant evidence/);
+  assert.match(review('Explain why this connects to your reasoning.'),/Explain the link/);
+  assert.doesNotMatch(review('Nice work!'),/Make a precise claim/);
+  assert.doesNotMatch(render('Feedback','teacher'),/AI practice suggestion/);
+});

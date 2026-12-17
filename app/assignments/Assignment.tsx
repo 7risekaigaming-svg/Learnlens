@@ -1,10 +1,10 @@
+import { PracticeTip } from '../feedback/Feedback';
 import { useState } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
   FileText,
   Lightbulb,
-  Sparkles,
   Upload,
   X,
   ArrowLeft,
@@ -222,20 +222,8 @@ export function Assignment({ a, data, teacher, busy, act, upload, download, go, 
                   {a.rubric.reduce((x: number, r: any) => x + r.max, 0)}
                 </strong>
               </div>
-              <div className="next-mini">
-                <Sparkles size={23} />
-                <h3>Turn feedback into progress</h3>
-                <p>A short exercise can help you work on {a.skill.toLowerCase()}.</p>
-                <button
-                  disabled={busy || !data.practice.find((p: any) => p.skill === a.skill)?.enabled}
-                  className="primary"
-                  onClick={() => start(a.skill)}
-                >
-                  Try focused practice
-                  <ArrowRight size={16} />
-                </button>
-                <small>Rule-based suggestion · not an official grade</small>
-              </div>
+              <PracticeTip feedback={sub.feedback} skill={a.skill}
+                practice={data.practice} busy={busy} start={start} />
             </section>
           ) : (
             <section className="panel detail-panel">
