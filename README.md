@@ -1,4 +1,37 @@
 # LearnLens
+## Project Information
+
+- **Project Name:** LearnLens
+- **Course:** CS 690 – Software Development Project
+- **Milestone:** MS6 – Final Delivery
+- **Developer:** Devkumar Bhaveshbhai Brahmbhatt
+- **Development Type:** Individual Project
+- **Cloud Platform:** Amazon Web Services (AWS)
+
+## Live Application
+
+[Launch LearnLens](https://4v1ioqun3d.execute-api.us-east-2.amazonaws.com/)
+
+## Technology Stack
+
+| Component | Technology |
+|---|---|
+| Frontend | React, TypeScript |
+| Backend | Node.js, AWS Lambda |
+| Authentication | Amazon Cognito |
+| Database | Amazon DynamoDB |
+| File Storage | Amazon S3 |
+| API | Amazon API Gateway |
+| AI | Naive Bayes, optional Amazon Bedrock |
+| Version Control | Git and GitHub |
+
+## Documentation
+
+- [Project Structure](PROJECT-STRUCTURE.md)
+- [Peer Review](PEER-REVIEW.md)
+- [AWS Deployment](aws/README.md)
+- [Bug Fixes](BUG-FIXES.md)
+- [Known Issues](KNOWN-ISSUES.md)
 
 Start with the [project map](PROJECT-STRUCTURE.md) for the source layout, feature walkthrough, and build commands. The [AWS setup](aws/README.md) covers the deployed classroom.
 
