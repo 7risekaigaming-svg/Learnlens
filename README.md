@@ -54,6 +54,7 @@ For the AWS adapter run `node aws/build.mjs` and then `node aws/test.cjs`. The t
 ## Role-based sign-in
 
 Choose a role, select **Fill details** and sign in. Sign out before choosing another role. Refreshing a sample session returns you to sign-in. AWS live sessions survive a reload in the same tab until logout or expiry. Sample credentials are public, apply only to fictional records and do not grant access to a live classroom.
+The GitHub test accounts only work in the local or offline demo. Your live AWS website uses Amazon Cognito, which requires registered and verified accounts.
 
 | Role | Sample email | Sample password | Features |
 |---|---|---|---|
